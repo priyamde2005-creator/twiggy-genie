@@ -1,7 +1,8 @@
 import httpx, json, time, statistics, sys
 
 client = httpx.Client(
-    trust_env=False,
+    trust_env=len(sys.argv) > 1 and sys.argv[1].startswith("https:"),
+    timeout=75,
     base_url=sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8010",
 )
 
