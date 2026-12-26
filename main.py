@@ -578,6 +578,53 @@ async def agent(msg, call):
         if "cancel" in t and x.get("order_id"):
             x = await call("cancel_order", order_id=x["order_id"])
         return show(x)
+    if t in {"hi", "hi genie", "hello", "hey", "hey genie", "namaste", "help"}:
+        return f"Hi! I’m Genie. I can find {p['diet']} meals in {p['city']}. Try “spicy under ₹300” or type “cuisines” to explore."
+    browsing = t in {
+        "menu",
+        "cuisine",
+        "cuisines",
+        "show cuisines",
+        "show menu",
+        "what cuisines do you have",
+        "what is available",
+        "options",
+        "what cuisines are available",
+    }
+    sweets = bool(re.search(r"\b(cakes?|mithai|sweet|sweets|dessert options)\b", t))
+    if browsing or sweets:
+        data = await call(
+            "search_restaurants",
+            cuisine="Desserts" if sweets else "",
+            max_price=p["budget"],
+        )
+        if not data["items"]:
+            return f"I couldn’t find any {'desserts' if sweets else 'meals'} matching your preferences within ₹{p['budget']} in {p['city']}. Would you like to browse another category?"
+        if browsing:
+            labels = sorted({r["cuisine"] for r in data["restaurants"]})
+            return (
+                f"Available in {p['city']} within ₹{p['budget']}: "
+                + ", ".join(labels)
+                + ". Which would you like to try?"
+            )
+        choices = {}
+        for d in data["items"]:
+            name = d["name"].split(" (")[0]
+            if name not in choices:
+                choices[name] = d["price"]
+        prefix = (
+            "Milk cake isn’t on our menu. "
+            if "milk cake" in t
+            else "Cake isn’t on our menu. "
+            if "cake" in t
+            else ""
+        )
+        return (
+            prefix
+            + "Desserts available now: "
+            + ", ".join(f"{name} (₹{cost})" for name, cost in list(choices.items())[:4])
+            + ". Which one sounds good?"
+        )
     c = (await call("view_cart"))["items"]
     if t in ("clear", "clear cart", "empty cart"):
         for d in c:
