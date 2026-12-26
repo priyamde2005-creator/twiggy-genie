@@ -70,6 +70,3 @@ The free Render service can sleep and take time to wake up. Use render.yaml or s
 
 Use `python smoke.py https://twiggy-genie-yr2o.onrender.com` for the remote SDK, isolation, allergy, group and conversation checks. The remote script creates disposable users and simulated orders. It runs independently of the 40 first-turn evaluations. Free hosting and database quotas do not guarantee uptime. Before production add rate limits, session revocation, retention limits for guest data and secure session cookies.
 
-## AI usage log
-
-ChatGPT Codex generated and revised the Python service, UI, tests, packaging, deployment configuration and documentation. It inspected failures, added explicit substitute quotes, tested the MCP client and integrated PostgreSQL and group ordering. Runtime text routing is key-free. Review every file before making the contest declaration.
